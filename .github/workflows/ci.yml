@@ -25,6 +25,10 @@ jobs:
         run: python scripts/sync_skills.py --check
       - name: Release checks
         run: python scripts/check_release.py
+      - name: Test MCP skill bundle
+        run: python scripts/test_build_mcp_skill.py
+      - name: Build MCP skill bundle
+        run: python scripts/build_mcp_skill.py "$RUNNER_TEMP/mcp-skill"
       - name: Scan Git history for credentials
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,3 +40,9 @@ jobs:
           sha256sum --check --ignore-missing gitleaks_8.30.1_checksums.txt
           tar -xzf gitleaks_8.30.1_linux_x64.tar.gz gitleaks
           ./gitleaks git "$GITHUB_WORKSPACE" --redact --log-opts=--all
+      - name: Upload MCP skill bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mcp-skill-${{ github.sha }}
+          path: ${{ runner.temp }}/mcp-skill/
+          if-no-files-found: error
