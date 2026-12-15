@@ -73,7 +73,7 @@ def build(output: Path, skills: Path = ROOT / "skills") -> None:
                 raise ValueError(f"{source}: link outside the skill bundle: {link}")
             relative = posixpath.relpath(destinations[linked], posixpath.dirname(target))
             rewritten = urlunsplit(("", "", quote(relative), parts.query, parts.fragment))
-            return f"]({rewritten})"
+            return match.group(0)[:match.start(1) - match.start()] + rewritten + ")"
 
         bundle[target] = LINK.sub(rewrite_link, body).encode("utf-8")
 

@@ -24,6 +24,13 @@ class BundleTests(unittest.TestCase):
                 {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()},
                 expected | {"manifest.json"},
             )
+            source_links = sum(
+                1
+                for path in ROOT.glob("skills/delpha*/**/*.md")
+                for link in LINK.findall(path.read_text(encoding="utf-8"))
+                if (parts := urlsplit(link)).path and not parts.scheme and not parts.netloc
+            )
+            bundle_links = 0
             for name, digest in manifest.items():
                 source = output / name
                 data = source.read_bytes()
@@ -32,15 +39,17 @@ class BundleTests(unittest.TestCase):
                     parts = urlsplit(link)
                     if parts.scheme or parts.netloc or not parts.path:
                         continue
+                    bundle_links += 1
                     target = (source.parent / unquote(parts.path)).resolve()
                     self.assertIn(target.relative_to(output.resolve()).as_posix(), manifest)
 
+            self.assertEqual(bundle_links, source_links)
             main = (output / MAIN).read_text(encoding="utf-8")
             routing = (output / ROUTING_REF).read_text(encoding="utf-8")
             self.assertTrue(main.startswith("---\nname: delpha\n"))
             self.assertIn("new-logo, territory and CRM-routing decisions", main.split("---\n", 2)[1])
             self.assertTrue(main.split("---\n", 2)[2].lstrip().startswith(MCP_CONNECTION))
-            self.assertIn("](references/routing.md)", main)
+            self.assertIn("[account-routing workflow](references/routing.md)", main)
             self.assertTrue(routing.startswith("# Commercial-parent account routing\n"))
             self.assertIn("](account-matching.md)", routing)
             self.assertIn(
