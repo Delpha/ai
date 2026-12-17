@@ -29,3 +29,13 @@ its `references/`. Use illustrative examples without promising fixed lookup resu
 4. Open a pull request. CI runs the same checks and scans the Git history for credentials.
 
 When the MCP server adds or renames a tool, update `TOOLS` in `scripts/check_release.py`.
+
+## MCP skill bundle
+
+Run `python3 scripts/build_mcp_skill.py OUTPUT` with a new or empty output directory.
+The generator combines the two canonical skills into one `delpha/SKILL.md` and its
+supporting files. It writes `manifest.json` with a SHA-256 digest of each file's bytes,
+keyed by its path relative to the output directory.
+
+CI checks the bundle and uploads it as `mcp-skill-<commit SHA>`. Build from a pinned
+source revision when updating the server's copy.
