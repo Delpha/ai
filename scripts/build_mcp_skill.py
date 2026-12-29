@@ -15,7 +15,11 @@ from sync_skills import tree
 MAIN = "delpha/SKILL.md"
 ROUTING = "delpha-gtm-account-routing/SKILL.md"
 ROUTING_REF = "delpha/references/routing.md"
-ROUTING_DISCOVERY = " Includes new-logo, territory and CRM-routing decisions."
+WORKFLOWS = {
+    ROUTING: ROUTING_REF,
+    "find-email/SKILL.md": "delpha/references/find-email.md",
+}
+DISCOVERY = " Includes new-logo, territory and CRM-routing decisions. Covers work email recovery."
 MCP_CONNECTION = (
     "Use the current Delpha MCP connection and only the tools it exposes. "
     "If a tool is missing, report the limitation. Stay on the current endpoint. "
@@ -25,21 +29,23 @@ MCP_CONNECTION = (
 
 def build(output: Path, skills: Path = ROOT / "skills") -> None:
     sources = {}
-    for folder in ("delpha", "delpha-gtm-account-routing"):
+    entrypoints = {MAIN, *WORKFLOWS}
+    for entrypoint in sorted(entrypoints):
+        folder = PurePosixPath(entrypoint).parent.name
         directory = skills / folder
         if directory.is_symlink():
             raise ValueError(f"Symlinks are not allowed: {directory}")
         for path, data in tree(directory).items():
             source = (PurePosixPath(folder) / path.as_posix()).as_posix()
-            if source not in {MAIN, ROUTING} and (
+            if source not in entrypoints and (
                 folder != "delpha" or path.parent.as_posix() != "references" or path.suffix != ".md"
             ):
                 raise ValueError(f"Unexpected skill file: {source}")
             sources[source] = data.decode("utf-8").replace("\r\n", "\n")
 
-    destinations = {source: ROUTING_REF if source == ROUTING else source for source in sources}
-    if not {MAIN, ROUTING} <= sources.keys():
-        raise ValueError("Both canonical SKILL.md files are required")
+    destinations = {source: WORKFLOWS.get(source, source) for source in sources}
+    if not entrypoints <= sources.keys():
+        raise ValueError("All canonical SKILL.md files are required")
     if len(set(destinations.values())) != len(destinations):
         raise ValueError("Multiple source files map to the same bundle path")
 
@@ -49,15 +55,15 @@ def build(output: Path, skills: Path = ROOT / "skills") -> None:
         problems = check_file(skills, skills / source, body)
         if problems:
             raise ValueError(f"{source}: {', '.join(problems)}")
-        if source in {MAIN, ROUTING}:
+        if source in entrypoints:
             opening, frontmatter, content = body.split("---\n", 2)
-            if source == ROUTING:
+            if source in WORKFLOWS:
                 body = content.lstrip("\n")
             else:
                 fields = frontmatter.splitlines(keepends=True)
                 for index, field in enumerate(fields):
                     if field.startswith("description:"):
-                        fields[index] = field.rstrip("\n") + ROUTING_DISCOVERY + "\n"
+                        fields[index] = field.rstrip("\n") + DISCOVERY + "\n"
                 body = (
                     opening + "---\n" + "".join(fields) + "---\n\n"
                     + MCP_CONNECTION + "\n\n" + content.lstrip("\n")

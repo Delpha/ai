@@ -18,7 +18,8 @@ class BundleTests(unittest.TestCase):
             manifest_bytes = (output / "manifest.json").read_bytes()
             manifest = json.loads(manifest_bytes)
             references = ROOT.glob("skills/delpha/references/*.md")
-            expected = {MAIN, ROUTING_REF, *(f"delpha/references/{path.name}" for path in references)}
+            email_ref = "delpha/references/find-email.md"
+            expected = {MAIN, ROUTING_REF, email_ref, *(f"delpha/references/{path.name}" for path in references)}
             self.assertEqual(set(manifest), expected)
             self.assertEqual(
                 {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()},
@@ -26,7 +27,7 @@ class BundleTests(unittest.TestCase):
             )
             source_links = sum(
                 1
-                for path in ROOT.glob("skills/delpha*/**/*.md")
+                for path in ROOT.glob("skills/*/**/*.md")
                 for link in LINK.findall(path.read_text(encoding="utf-8"))
                 if (parts := urlsplit(link)).path and not parts.scheme and not parts.netloc
             )
@@ -50,6 +51,9 @@ class BundleTests(unittest.TestCase):
             self.assertIn("new-logo, territory and CRM-routing decisions", main.split("---\n", 2)[1])
             self.assertTrue(main.split("---\n", 2)[2].lstrip().startswith(MCP_CONNECTION))
             self.assertIn("[account-routing workflow](references/routing.md)", main)
+            self.assertIn("](references/find-email.md)", main)
+            email = (ROOT / "skills/find-email/SKILL.md").read_text(encoding="utf-8")
+            self.assertEqual((output / email_ref).read_text(encoding="utf-8"), email.split("---\n", 2)[2].lstrip())
             self.assertTrue(routing.startswith("# Commercial-parent account routing\n"))
             self.assertIn("](account-matching.md)", routing)
             self.assertIn(

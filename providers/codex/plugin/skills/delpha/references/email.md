@@ -16,7 +16,7 @@ see the [API reference](https://help.delpha.io/delpha-api-and-mcp/api/email).
 
 Read `normalized_value`, `email_status`, `email_domain_qualification`,
 `email_domain`, `label`, `scores` and suggestions separately.
-A candidate address or high suggestion score is not a validated mailbox.
+Unless marked `verified: true`, a candidate address or high suggestion score is not a validated mailbox.
 Catch-all domains accept nonexistent local parts; a Valid status there is weaker evidence.
 Do not silently replace an invalid address with a suggestion.
 Store status/qualification as metadata, never in the email-value field.

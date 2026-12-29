@@ -21,6 +21,7 @@ Choose the capability below and read its reference before calling a tool or writ
 | Batches, company search, webhooks, REST test mode | REST API | [rest-api](references/rest-api.md) |
 | Prices, reservations, exhausted balance | Pricing endpoint and console | [credits-and-limits](references/credits-and-limits.md) |
 
+For missing or bounced work addresses, follow the [email recovery workflow](../find-email/SKILL.md).
 For new-logo or territory decisions, use the
 [account-routing workflow](../delpha-gtm-account-routing/SKILL.md).
 

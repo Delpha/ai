@@ -33,7 +33,7 @@ When the MCP server adds or renames a tool, update `TOOLS` in `scripts/check_rel
 ## MCP skill bundle
 
 Run `python3 scripts/build_mcp_skill.py OUTPUT` with a new or empty output directory.
-The generator combines the two canonical skills into one `delpha/SKILL.md` and its
+The generator combines the three canonical skills into one `delpha/SKILL.md` and its
 supporting files. It writes `manifest.json` with a SHA-256 digest of each file's bytes,
 keyed by its path relative to the output directory.
 
