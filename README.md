@@ -59,6 +59,7 @@ Manage access at [Developer → MCP](https://app.delpha.ai/developer/mcp).
 | --- | --- |
 | [delpha](skills/delpha/SKILL.md) | Select tools, supply accepted inputs and interpret results. |
 | [delpha-gtm-account-routing](skills/delpha-gtm-account-routing/SKILL.md) | Resolve commercial parents and assess new-logo routing using supplied CRM context. |
+| [find-email](skills/find-email/SKILL.md) | Recover a missing or bounced work email with Delpha, with or without a CRM. |
 
 Skills-aware clients can also copy the folders in [skills/](skills/).
 
